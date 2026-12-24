@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kangaroo Legends</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#140f2b;color:#fff;font-family:'Russo One',system-ui,sans-serif}
+button{font:400 14px 'Russo One',system-ui,sans-serif;border:0;color:#fff;border-radius:16px;touch-action:manipulation}
+.screen{position:fixed;inset:0;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 20%,#4b2a7a,#140f2b 65%)}
+.hidden{display:none!important}
+h1{text-align:center;font-size:44px;line-height:.95;font-weight:900;font-style:italic;background:linear-gradient(#fff3a0,#ff9d2e 60%,#ff4d4d);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 8px;filter:drop-shadow(0 4px 0 #0008)}
+.row{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.chip{background:#ffffff1c;border-radius:20px;padding:6px 12px}
+.main{background:linear-gradient(#ffb02e,#f0592b);padding:18px;font-size:22px;box-shadow:0 5px 0 #8e2c14}
+.sec{background:#ffffff1f;padding:13px}
+button:active{transform:translateY(2px);filter:brightness(1.2)}
+#hero{flex:1;min-height:0;width:100%;object-fit:contain}
+#list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.card{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff17;border-radius:14px;padding:10px 12px;font-size:14px;border:2px solid transparent}
+.card.sel{border-color:#ffd23f}
+.card button{padding:9px 12px;background:#6b4fd1;white-space:nowrap}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tabs button{background:#ffffff14;padding:11px 2px}
+#tabs button.on{background:#6b4fd1}
+#arena{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:18px}
+#pad{display:flex;justify-content:space-between;align-items:center}
+#pad button{width:96px;height:96px;border-radius:50%;font-size:15px;touch-action:none;box-shadow:0 6px 0 #0006,inset 0 3px 10px #fff5}
+#block{background:#3478e5}#punch{background:#e84b3c}#pad #punch{width:120px;height:120px;font-size:20px}
+#super{background:#555070;opacity:.55}#super.ready{background:#f2a900;opacity:1;animation:p .6s infinite alternate}
+@keyframes p{to{transform:scale(1.1)}}
+#hint{text-align:center;font-size:12px;opacity:.7}
+#toast{position:fixed;top:45%;left:24px;right:24px;text-align:center;background:#000d;border-radius:14px;padding:12px;z-index:9}
+.logo{width:100%;display:block;font-family:'Russo One',Impact,sans-serif;font-style:italic;filter:drop-shadow(0 6px 0 #0007)}
+.screen{background:repeating-conic-gradient(from 0deg at 50% 28%,#ffffff08 0 8deg,#0000 8deg 16deg),radial-gradient(circle at 50% 28%,#5b2f93,#140f2b 68%)}
+.card{background:linear-gradient(#ffffff22,#ffffff0d);box-shadow:0 3px 0 #0005,inset 0 1px 0 #fff2}
+.chip{box-shadow:inset 0 0 0 2px #ffd23f55}
+.main{text-shadow:0 2px 0 #0006;border:2px solid #ffe08a}
+#tabs{grid-template-columns:repeat(5,1fr);gap:4px;background:#0006;padding:5px;border-radius:20px}
+#tabs button{font-size:10px;padding:8px 0;line-height:1.6}
+#tabs button.on{background:linear-gradient(#ffb02e,#f0592b)}
+.stage{flex:1;min-height:0;position:relative;display:flex}
+#hero{height:100%}
+#belt{position:absolute;right:0;bottom:0;background:#000a;border:2px solid #ffd23f;padding:6px 8px;border-radius:14px}
+.bar{height:8px;background:#0008;border-radius:8px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd23f}
+#modal{position:fixed;inset:0;z-index:10;background:#000b;display:flex;align-items:center;justify-content:center;padding:28px}
+#modal div{background:#2c1b55;border:3px solid #ffd23f;border-radius:20px;padding:22px;text-align:center;line-height:1.5;max-width:340px}
+#modal small{display:block;opacity:.6;margin:10px 0 14px}#modal button{background:#6b4fd1;padding:12px 30px}
+.card span{white-space:pre-line;line-height:1.5}
+#corner,#result{position:fixed;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center;padding:22px}
+#corner>div,#result>div{background:#2c1b55;border:3px solid #ffd23f;border-radius:20px;padding:20px;text-align:center;width:100%;max-width:340px;display:flex;flex-direction:column;gap:9px}
+#corner button,#result button{background:#ffffff1f;padding:11px;border:2px solid transparent}
+#corner button.on{border-color:#ffd23f}#corner #skip{background:linear-gradient(#ffb02e,#f0592b);font-size:17px}
+#resText{white-space:pre-line;line-height:1.7}#resTitle{font-size:22px;color:#ffd23f}
+.face{font-size:64px;text-align:center}
+#nick{font:18px 'Russo One',system-ui;text-align:center;background:#0006;color:#fff;border:2px solid #ffd23f;border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text;flex-shrink:0}
+#list>*{flex-shrink:0}button.chip{border-radius:20px;color:#fff}
+#help{position:fixed;inset:0;z-index:11;background:#000c;display:flex;justify-content:center;padding:16px}
+#help>div{background:#2c1b55;border:3px solid #ffd23f;border-radius:20px;padding:16px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#helpBody{flex:1;overflow-y:auto;line-height:1.5;font-size:14px}#helpBody b{color:#ffd23f}#helpBody p{white-space:pre-line;margin:4px 0 14px}
+#helpClose{background:#6b4fd1;padding:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid2 .on{background:#6b4fd1}.swatch{height:74px;border:3px solid #ffffff33}.swatch.on{border-color:#ffd23f}
+</style>
+</head>
+<body>
+<div class="screen" id="splash">
+  <div style="margin-top:12px"><svg viewBox="0 0 360 170" class="logo" role="img" aria-label="Kangaroo Legends">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffb21e"/><stop offset="1" stop-color="#d96a00"/></linearGradient></defs>
+<path d="M150 12l12 14 18-22 18 22 12-14-5 34h-50z" fill="url(#g)" stroke="#2a1038" stroke-width="4" stroke-linejoin="round"/>
+<text x="180" y="94" text-anchor="middle" textLength="330" lengthAdjust="spacingAndGlyphs" font-size="56" fill="#fff" stroke="#2a1038" stroke-width="10" paint-order="stroke">KANGAROO</text>
+<path d="M14 108h332l-18 27 18 27H14l18-27z" fill="#d81f3a" stroke="#2a1038" stroke-width="4" stroke-linejoin="round"/>
+<text x="180" y="150" text-anchor="middle" textLength="260" lengthAdjust="spacingAndGlyphs" font-size="44" fill="url(#g)" stroke="#2a1038" stroke-width="7" paint-order="stroke">LEGENDS</text></svg></div>
+  <canvas id="intro" width="360" height="360" style="flex:1;min-height:0;object-fit:contain;width:100%"></canvas>
+  <button class="main" id="go">НАЧАТЬ</button>
+</div>
+
+<div class="screen hidden" id="menu">
+  <div class="row"><button class="chip" id="rank"></button><span class="chip" id="coins"></span><button class="chip" id="gear" aria-label="Settings">⚙️</button></div>
+  <div class="stage"><canvas id="hero" width="360" height="360"></canvas><button id="belt" class="hidden" aria-label="Пояс чемпиона"><svg viewBox="0 0 72 40" width="72" height="40"><rect x="0" y="13" width="72" height="14" rx="4" fill="#222"/><g fill="#f0b512" stroke="#7a4d00" stroke-width="2"><circle cx="13" cy="20" r="7"/><circle cx="59" cy="20" r="7"/><path d="M36 2l15 8v20l-15 8-15-8V10z"/></g><path d="M36 11l3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z" fill="#fff3a8"/></svg></button></div>
+  <div id="list"></div>
+  <div id="tabs"><button data-t="home" class="on">🥊<br>Ринг</button><button data-t="modes">🔥<br>Режимы</button><button data-t="skins">🦘<br>Скины</button><button data-t="quests">📜<br>Задания</button><button data-t="shop">🛒<br>Магазин</button></div>
+</div>
+
+<div class="screen hidden" id="game">
+  <div class="row"><button class="sec" id="quit" style="padding:6px 12px">✕</button><span class="chip" id="foeName"></span></div>
+  <canvas id="arena" width="360" height="360"></canvas>
+  <div id="hint">Жми УДАР: третий подряд сильный. БЛОК прямо перед ударом даёт уклон и оглушает.</div>
+  <div id="pad"><button id="block">БЛОК</button><button id="punch">УДАР</button><button id="super">СУПЕР</button></div>
+</div>
+<div id="toast" class="hidden"></div>
+<div id="help" class="hidden"><div><div id="helpBody"></div><button id="helpClose">Закрыть</button></div></div>
+<div id="corner" class="hidden"><div><b id="cornerTitle"></b><p id="cornerTime"></p><p>Совет из угла на следующий раунд:</p>
+<button data-style="rest">Отдышаться: +здоровье</button><button data-style="attack">Давить: больше урона</button><button data-style="defend">Защита: меньше урона</button>
+<button id="skip" class="main">Начать раунд</button></div></div>
+<div id="result" class="hidden"><div><b id="resTitle"></b><p id="resText"></p><button id="resOk">В меню</button></div></div>
+<div id="modal" class="hidden"><div>Александр Волкановски является действующим чемпионом UFC в полулёгком весе<small>Данные на декабрь 2026</small><button id="closeModal">Закрыть</button></div></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) try { tg.disableVerticalSwipes(); } catch(e) {} }
+const inTg = !!(tg && tg.initData);
+const $ = id => document.getElementById(id);
+
+// ---------- Языки ----------
+const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code || 'ru';
+let LANG = /^(ru|uk|be|kk)/.test(tgLang) ? 'ru' : 'en';
+try { LANG = JSON.parse(localStorage.getItem('roo') || '{}').lang || LANG; } catch(e) {}
+
+// слева русский, справа английский; {} - любое значение
+const DICT = `
+НАЧАТЬ|START
+Ринг|Ring
+Режимы|Modes
+Скины|Skins
+Задания|Quests
+Магазин|Shop
+Боец|Fighter
+УДАР|PUNCH
+БЛОК|BLOCK
+СУПЕР|SUPER
+Жми УДАР: третий подряд сильный. БЛОК прямо перед ударом даёт уклон и оглушает.|Tap PUNCH: every third hit is strong. BLOCK right before a hit dodges it and stuns.
+Береги выносливость (синяя шкала): без неё удары слабые. БЛОК перед ударом даёт уклон.|Watch your stamina (blue bar): punches are weak without it. Block just in time to dodge.
+Красный круг: УДАР. Синий: БЛОК. Жёлтый: СУПЕР. Есть 3 жизни.|Red circle: PUNCH. Blue: BLOCK. Yellow: SUPER. You have 3 lives.
+Совет из угла на следующий раунд:|Corner advice for the next round:
+Отдышаться: +здоровье|Catch your breath: +health
+Давить: больше урона|Pressure: more damage
+Защита: меньше урона|Defend: take less damage
+Начать раунд|Start round
+В меню|To menu
+Александр Волкановски является действующим чемпионом UFC в полулёгком весе|Alexander Volkanovski is the reigning UFC featherweight champion
+Данные на декабрь 2026|As of December 2026
+Закрыть|Close
+Классический|Classic
+Рокки|Rocky
+Авиалинии|Airline
+Гран-При|Grand Prix
+Дед Мороз|Father Frost
+Аквалангист|Diver
+Серебряный|Silver
+Золотой|Golden
+Элита|Elite
+🥉 Бронзовая лига|🥉 Bronze league
+🥈 Серебряная лига|🥈 Silver league
+🥇 Золотая лига|🥇 Gold league
+💎 Платиновая лига|💎 Platinum league
+👑 Лига легенд|👑 Legends league
+{}: ещё {} побед до следующей|{}: {} wins to the next one
+Новичок Боб|Rookie Bob
+Бродяга Сэм|Drifter Sam
+Мясник Джо|Butcher Joe
+Тень Кай|Shadow Kai
+Дед Бруно|Grandpa Bruno
+Красный Тед|Red Ted
+Чемп Алекс|Champ Alex
+Ртутный Рэй|Quicksilver Ray
+БОСС: Железный Макс|BOSS: Iron Max
+Претендент Виктор|Challenger Victor
+Финалист Леон|Finalist Leon
+1/8 финала|Round of 16
+1/4 финала|Quarterfinal
+Полуфинал|Semifinal
+Финал|Final
+1/8 финала: {}|Round of 16: {}
+1/4 финала: {}|Quarterfinal: {}
+Полуфинал: {}|Semifinal: {}
+Финал: {}|Final: {}
+Волна {}: {}|Wave {}: {}
+🏅 Защита пояса: {}|🏅 Title defense: {}
+Полный бой: {}|Full fight: {}
+Уровень {}: {}|Level {}: {}
+10 побед в быстрых боях|10 quick fight wins
+5 побед в полных боях|5 full fight wins
+15 нокаутов|15 knockouts
+1 защита пояса|1 title defense
+выиграть турнир|win a tournament
+100 побед|100 wins
+За монеты|For coins
+Базовый|Starter
+Выбрать|Select
+{}  {}|{}  {}
+{} ({}/{})|{} ({}/{})
+{} ✓|{} ✓
+{} ›|{} ›
+Раунд {} окончен|Round {} is over
+РАУНД {}|ROUND {}
+Перерыв: {} с · здоровье {}|Break: {} s · health {}
+Решением судей (единогласно)|Unanimous decision
+Решением судей (раздельным решением)|Split decision
+Нокаутом в {} раунде|Knockout in round {}
+Соперник победил нокаутом в {} раунде|Your opponent won by knockout in round {}
+Попаданий: {}, пропущено: {}|Hits landed: {}, taken: {}
++{} монет|+{} coins
+{}! +{} монет|{}! +{} coins
+СУПЕРПИНОК!|SUPER KICK!
+УКЛОН!|DODGE!
+СЛЕДУЮЩИЙ!|NEXT!
+МИМО|MISS
+СТОП!|STOP!
+ГОНГ!|BELL!
+🚀 В КОСМОС!|🚀 TO SPACE!
+НОКАУТ!|KNOCKOUT!
+ПОРАЖЕНИЕ|DEFEAT
+Победа|Victory
+Поражение|Defeat
+Побеждено подряд: {}|Beaten in a row: {}
+Очки: {}|Score: {}
+Очки {}|Score {}
+Босс повержен|Boss defeated
+Босс устоял|The boss survived
+Пояс защищён|Title defended
+Пояс потерян|Title lost
+Ты чемпион турнира|You are the tournament champion
+Проход дальше: {}|Next stage: {}
+Вылет из турнира|Knocked out of the tournament
+Лапы: жми кнопку того же цвета|Pads: tap the button of the same color
+Раунд {}/{}  {} с|Round {}/{}  {} s
+В БОЙ|FIGHT
+🔥 Серия: {} дн. Приходи завтра|🔥 Streak: {} days. Come back tomorrow
+🎁 Забрать подарок дня|🎁 Claim daily gift
+День {}: +{} монет|Day {}: +{} coins
+💪 Сила на максимуме|💪 Power maxed out
+💪 Тренировка {}/10: {} 🪙|💪 Training {}/10: {} 🪙
+Не хватает монет|Not enough coins
+Не хватает {} монет|You need {} more coins
+🥊 Полный бой|🥊 Full fight
+3 раунда по минуте, нокаут или судьи|3 one-minute rounds, knockout or judges
+🏅 Защита пояса · 5 раундов|🏅 Title defense · 5 rounds
+Попыток: {} · награда {} 🪙|Attempts: {} · reward {} 🪙
+Ещё {} побед до попытки|{} more wins to an attempt
+В бой|Fight
+Потратить попытку защиты пояса?|Use a title defense attempt?
+🏆 Турнир: быстрые бои|🏆 Tournament: quick fights
+🏆 Турнир: полные бои|🏆 Tournament: full fights
+{} · приз {} 🪙|{} · prize {} 🪙
+Играть|Play
+🔥 Выживание: бой за боем. Рекорд {}|🔥 Survival: fight after fight. Best {}
+🎯 Лапы: проверка реакции. Рекорд {}|🎯 Pads: reaction test. Best {}
+👹 Босс дня побеждён ✓|👹 Daily boss defeated ✓
+👹 Босс дня: награда 200 🪙|👹 Daily boss: 200 🪙 reward
+Драться|Fight
+📣 Похвастаться рекордом перед другом|📣 Show a friend your record
+Позвать|Invite
+Коллекция: {} из {}|Collection: {} of {}
+Надеть|Wear
+💰 500 монет|💰 500 coins
+💰 2500 монет (выгоднее)|💰 2500 coins (better value)
+💰 10000 монет (самый выгодный)|💰 10000 coins (best value)
+👑 VIP: награды за бои x2|👑 VIP: double fight rewards
+🚀 Нокаут в космос|🚀 Space knockout
+🎆 Салют после нокаута|🎆 Knockout fireworks
+🌃 Неоновый ринг|🌃 Neon ring
+🌅 Ринг «Австралийский закат»|🌅 Australian sunset ring
+Куплено|Owned
+Включить|Turn on
+Выключить|Turn off
+Победы в быстрых боях: {}|Quick fight wins: {}
+Победы в полных боях: {}|Full fight wins: {}
+Защит пояса: {}|Title defenses: {}
+Выиграно турниров: {}|Tournaments won: {}
+Нокаутов: {}|Knockouts: {}
+Выиграй боёв|Win fights
+Побед в быстрых боях|Quick fight wins
+Побед в полных боях|Full fight wins
+Отправь в нокаут|Score knockouts
+Сделай уклонов|Dodge punches
+Используй супер|Use your super
+Защити пояс|Defend the title
+Выиграй турниров|Win tournaments
+Выживание: побед подряд|Survival: wins in a row
+Лапы: набери очков|Pads: score points
+Собери скинов|Collect skins
+Проведи боёв|Play fights
+Выиграй полный бой|Win a full fight
+Выиграй боёв за неделю|Wins this week
+Выиграй полных боёв за неделю|Full fight wins this week
+Нокаутов за неделю|Knockouts this week
+Выполнено ✓|Done ✓
+Забрать|Claim
+☀️ Задания дня|☀️ Daily quests
+Бонус: забери все 3 задания дня|Bonus: claim all 3 daily quests
+📅 Задания недели|📅 Weekly quests
+🏔️ Путь легенды|🏔️ Road of the legend
+{} · ступень {}|{} · stage {}
+Kangaroo Legends: я победил {} подряд. Побьёшь?|Kangaroo Legends: I beat {} in a row. Can you top that?
+Начислено {} монет|{} coins added
+Покупка за звёзды работает только в Telegram|Stars purchases work only inside Telegram
+Покупки заработают после подключения сервера|Purchases will work once the server is connected
+Выход засчитается как поражение. Выйти?|Leaving counts as a defeat. Leave?
+⚙️ Настройки|⚙️ Settings
+Язык|Language
+Вибрация: включена|Vibration: on
+Вибрация: выключена|Vibration: off
+📖 Обучение|📖 How to play
+Фон меню (все бесплатные)|Menu background (all free)
+`.trim().split('\n').map(l => l.split('|'));
+const EXACT = new Map(DICT.filter(([r]) => !r.includes('{}')));
+const RULES = DICT.filter(([r]) => r.includes('{}'))
+  .sort((a, b) => b[0].replaceAll('{}', '').length - a[0].replaceAll('{}', '').length)
+  .map(([r, e]) => [new RegExp('^' + r.split('{}').map(x => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('(.+?)') + '$'), e]);
+function T(text) {
+  if (LANG === 'ru' || !text) return text;
+  return String(text).split('\n').map(line => {
+    const key = line.trim(); if (!key) return line;
+    if (EXACT.has(key)) return line.replace(key, EXACT.get(key));
+    for (const [re, en] of RULES) {
+      const m = key.match(re);
+      if (m) { let i = 1; const out = en.replace(/\{\}/g, () => T(m[i++])); if (out !== key) return out; }
+    }
+    return line;
+  }).join('\n');
+}
+// переводим всё, что появляется на странице и на холсте
+['fillText','strokeText'].forEach(f => {
+  const orig = CanvasRenderingContext2D.prototype[f];
+  CanvasRenderingContext2D.prototype[f] = function(t, ...a) { return orig.call(this, T(t), ...a); };
+});
+function translateDom(node) {
+  if (node.nodeType === 3) { const v = T(node.nodeValue); if (v !== node.nodeValue) node.nodeValue = v; }
+  else if (!['SCRIPT','STYLE'].includes(node.nodeName)) node.childNodes.forEach(translateDom);
+}
+if (LANG !== 'ru') {
+  document.documentElement.lang = LANG; translateDom(document.body);
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateDom(m.target) : m.addedNodes.forEach(translateDom)))
+    .observe(document.body, {subtree:true, childList:true, characterData:true});
+}
+
+// Все скины продаются за монеты
+const SKINS = {
+  classic:{name:'Классический', fur:'#da8c58', belly:'#f2d7ac', glove:'#e63b32'},
+  rocky:  {name:'Рокки',        fur:'#da8c58', belly:'#f2d7ac', glove:'#b51f24', band:'#e11d2b', knot:true, coins:350},
+  air:    {name:'Авиалинии',    fur:'#d62f35', belly:'#f3b0b0', glove:'#8f1218', coins:500},
+  great:  {name:'The Great',    fur:'#da8c58', belly:'#f2d7ac', glove:'#1b3f9c', outfit:'great', coins:700},
+  gp:     {name:'Гран-При',     fur:'#da8c58', belly:'#f2d7ac', glove:'#22222a', sleeve:'#d81f2a', outfit:'gp', coins:800},
+  santa:  {name:'Дед Мороз',    fur:'#da8c58', belly:'#f2d7ac', glove:'#2f7de0', sleeve:'#c9202c', outfit:'santa', coins:950},
+  diver:  {name:'Аквалангист',  fur:'#da8c58', belly:'#f2d7ac', glove:'#ffd21f', sleeve:'#12808c', outfit:'diver', coins:1000},
+  silver: {name:'Серебряный',   fur:'#bcc7d4', belly:'#eef3f8', glove:'#8793a3', smoke:'#dfe8f5', coins:2000},
+  gold:   {name:'Золотой',      fur:'#f0b512', belly:'#ffeb8a', glove:'#c78a00', smoke:'#ffd84a', coins:5000},
+  elite:  {name:'Элита',        fur:'#da8c58', belly:'#f2d7ac', glove:'#7a1fa8', sleeve:'#6a1b9a', outfit:'elite', coins:10000},
+};
+const LEAGUES = [
+  {name:'Бронзовая лига', icon:'🥉', wins:0,  prize:0},
+  {name:'Серебряная лига',icon:'🥈', wins:5,  prize:100},
+  {name:'Золотая лига',   icon:'🥇', wins:15, prize:300},
+  {name:'Платиновая лига',icon:'💎', wins:35, prize:700},
+  {name:'Лига легенд',    icon:'👑', wins:75, prize:2000},
+];
+const rival = (name, skin) => ({...SKINS[skin], name});
+const FOES = [['Новичок Боб','classic'],['Бродяга Сэм','diver'],['Мясник Джо','rocky'],['Тень Кай','gp'],
+  ['Дед Бруно','santa'],['Красный Тед','air'],['Чемп Алекс','great'],['Ртутный Рэй','silver']].map(a => rival(...a));
+const STAGES = ['1/8 финала','1/4 финала','Полуфинал','Финал'];
+const AVATARS = [
+  {id:'🦘'}, {id:'🥊',coins:200}, {id:'🔥',coins:500}, {id:'😎',coins:1000}, {id:'🐨',coins:1500},
+  {id:'⚡',key:'quickWins',need:10,text:'10 побед в быстрых боях'}, {id:'💪',key:'fullWins',need:5,text:'5 побед в полных боях'},
+  {id:'💥',key:'kos',need:15,text:'15 нокаутов'}, {id:'🛡️',key:'defenses',need:1,text:'1 защита пояса'},
+  {id:'🏆',key:'tourWins',need:1,text:'выиграть турнир'}, {id:'👑',key:'wins',need:100,text:'100 побед'},
+];
+let save = {coins:50, level:1, power:0, skin:'classic', mine:[], wins:0, supers:0, parries:0, done:[], day:''};
+try { Object.assign(save, JSON.parse(localStorage.getItem('roo') || '{}')); } catch(e) {}
+save = Object.assign({quickWins:save.wins, fullWins:0, defenses:0, defUsed:0, tourWins:0, kos:0, tq:0, tf:0, avatar:'🦘', avatars:[],
+  nick:(window.Telegram && Telegram.WebApp.initDataUnsafe.user?.first_name) || 'Боец'}, save);
+save.fights = save.fights || 0;
+save.chain = save.chain || {wins:['w1','w5','w20'].filter(k => save.done.includes(k)).length, supers:+save.done.includes('s3'), parries:+save.done.includes('p5')};
+const persist = () => { try { localStorage.setItem('roo', JSON.stringify(save)); } catch(e) {} };
+let paid = [];   // покупки за Stars приходят только с сервера
+const has = id => id === 'classic' || save.mine.includes(id);
+if (!SKINS[save.skin]) save.skin = 'classic';
+
+let toastT;
+function toast(s) { $('toast').textContent = s; $('toast').classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('hidden'), 2200); }
+const buzz = s => { if (save.vibro !== false && tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(s); };
+
+// ---------- Рисование ----------
+function oval(c, x, y, rx, ry, color, rot = 0, line = true) {
+  c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); c.fillStyle = color; c.fill();
+  if (line) { c.lineWidth = 5; c.strokeStyle = '#2a1620'; c.stroke(); }
+}
+function limb(c, pts, w, color) {
+  c.lineCap = c.lineJoin = 'round';
+  [[w + 8, '#2a1620'], [w, color]].forEach(([lw, col]) => {
+    c.beginPath(); c.moveTo(...pts[0]); pts.slice(1).forEach(p => c.lineTo(...p)); c.lineWidth = lw; c.strokeStyle = col; c.stroke();
+  });
+}
+const glove = (c, x, y, r, col) => { oval(c, x, y, r, r * .9, col); oval(c, x - r * .3, y - r * .35, r * .3, r * .18, '#ffffff66', -.6, false); };
+
+// x,y - точка под ногами, dir 1 смотрит вправо
+// Спрайт кенгуру по референсу (смотрит влево). F мех, D тень меха, B живот, K тёмный
+const SPRITE = [
+'.DD.....FF', '.DDD...FDF', '.DDD...DDF', '..DDD.FDDF', '...DFFFDF', '..FFFFFF', '.FFFFFFFF', '.FFFKFFFF',
+'FFFFFFFFF', 'KKFFFFFDF', 'KBBFFFDFFF', 'BBB..DFFFFFF',
+'.....DBFFFFFFFFFFFFFF', '.....BBFFFFFFFFFFFFFFFFF', '.....BBFFFFFFFFFFFFFFFFFF', '.....BBBFFFFFFFFFFFFFFFFFF',
+'.....BBBFFFFDFFFFFFFFFFFFFF', '......BBBFFFFDFFFFFFFDDDFFFF', '......DBBDFFFDFFFFFFDFFFFFFF', '.......DBBDFFDFFFFFDFFFFFFFFF',
+'.......DDBDFFDFFFFDFFFFFFFFFF', '......DD..FFDBBFFFDFFFFFFFFFFF', '......DD..FFBBBBBFDFFFFFFFFFFF', '......D..FF..DBBDBDFFFFFFFFFFF',
+'......D..FF..DDDBBDFFFFFFFFFFF', '......KK.F...BBBBBDFFFFFFFFDFFF', '......KK.K....DBBBBDFFFFFFDDFFF', '.........KK....DDBBDFFFFDDDDFFF',
+'...............DDDDDFFFDDD.DFFF', '...............DDD..FFF....FFFFF', '................DD...FF.....FFFF', '................DDD..FF......FFFF',
+'................DDD..FF......FFFFF', '................DDD..FFF......FFFFF', '.........ddDDDDDDDD..FFF.......FFFFFFFFFFFFF',
+'........dddDDDDdFFFFFFFF........FFFFFFFFFFFFFF'
+];
+const shade = (hex, k) => {
+  let h = hex.slice(1); if (h.length === 3) h = [...h].map(x => x + x).join('');
+  return '#' + [0,2,4].map(i => Math.round(parseInt(h.substr(i,2),16) * k).toString(16).padStart(2,'0')).join('');
+};
+const cache = {};
+function sprite(s, pose) {
+  const key = s.name + pose + s.fur; if (cache[key]) return cache[key];
+  const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50;
+  const g = cv.getContext('2d'); g.translate(18, 10);
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const pal = {F:s.fur, D:s.dark || shade(s.fur, .83), B:s.belly, K:'#463032', d:'#463032'};
+  const attack = pose === 'jab' || pose === 'hook' || pose === 'super', guard = pose === 'block';
+  SPRITE.forEach((row, y) => [...row].forEach((ch, x) => {
+    const arm = (attack || guard) && x >= 5 && x <= 11 && y >= 23 && y <= 27;
+    if (ch !== '.' && !arm) R(x, y, 1, 1, outfit(s.outfit, x, y, ch) || pal[ch]);
+  }));
+  dress(s.outfit, R);
+  const glove = (x, y, w = 5, h = 5) => {
+    R(x+1, y, w-2, h, s.glove); R(x, y+1, w, h-2, s.glove);
+    R(x+1, y+1, 2, 1, '#ffffff99'); R(x+1, y+h-1, w-2, 1, shade(s.glove, .7));
+  };
+  if (s.hawk) { R(5,3,1,3,s.hawk); R(6,2,1,3,s.hawk); R(7,1,1,4,s.hawk); R(8,4,1,3,s.hawk); }
+  if (s.band) R(1,6,8,1,s.band);
+  if (s.knot) { R(1,5,8,1,s.band); R(9,6,2,2,s.band); R(11,7,2,3,s.band); R(10,9,1,3,s.band); }
+  if (s.mask) { R(1,7,3,1,s.mask); R(5,7,4,1,s.mask); R(0,9,5,3,s.mask); }
+  if (s.patch) { R(3,6,3,3,'#111'); R(1,5,2,1,'#111'); R(6,6,3,1,'#111'); }
+  if (s.crown) { R(2,3,7,2,'#ffd52e'); R(2,1,1,2,'#ffd52e'); R(5,0,1,3,'#ffd52e'); R(8,1,1,2,'#ffd52e'); R(5,4,1,1,'#e63b32'); }
+  if (s.santa) { R(2,4,8,2,'#fff'); R(3,2,6,2,'#d92c3a'); R(5,0,4,2,'#d92c3a'); R(9,1,2,2,'#fff'); }
+  if (pose === 'hurt' || pose === 'ko') { R(3,6,3,3,pal.F); [[3,6],[5,6],[4,7],[3,8],[5,8]].forEach(([x,y]) => R(x,y,1,1,'#111')); }
+  if (pose === 'jab') { R(-8,17,19,3,s.sleeve||s.fur); R(-8,20,19,1,pal.D); glove(-15,15,8,7); glove(5,19); }
+  else if (pose === 'hook') { R(0,17,11,3,s.sleeve||s.fur); R(-3,12,3,7,s.sleeve||s.fur); R(-5,9,3,5,s.sleeve||s.fur); glove(-11,4,9,8); glove(5,19); }
+  else if (pose === 'super') { // пинок двумя ногами
+    R(2,27,16,4,s.fur); R(-7,26,10,4,s.fur); R(-10,23,4,8,pal.D); R(5,31,13,3,pal.D); glove(5,17);
+  }
+  else if (guard) { R(5,18,6,3,pal.D); R(2,13,3,8,s.sleeve||s.fur); glove(-3,6,6,8); glove(1,11,6,7); }
+  else { glove(9,25); glove(4,23); }
+  return cache[key] = cv;
+}
+// перекраска клеток тела под костюм
+function outfit(o, x, y, ch) {
+  if (!o || !'FDB'.includes(ch)) return;
+  const d = ch === 'D', torso = y >= 13 && y <= 29 && x <= 27;
+  if (o === 'air') { if (torso && (y === 19 || y === 20)) return '#d7262f'; if (x > 27 && y >= 32) return '#d7262f'; }
+  if (o === 'great' && y >= 23 && y <= 30 && x >= 11 && x <= 27) return d ? '#0b2466' : '#12318a';
+  if (o === 'gp' && torso) return y === 19 ? '#fff' : y === 20 ? ((x % 2) ? '#111' : '#fff') : d ? '#9c111b' : '#d81f2a';
+  if (o === 'santa' && torso) return y >= 28 || ch === 'B' ? '#fff' : y === 22 || y === 23 ? '#241a1c' : d ? '#951420' : '#c9202c';
+  if (o === 'diver' && torso) return ch === 'B' ? '#ffd21f' : d ? '#0b5a63' : '#12808c';
+  if (o === 'elite' && torso) return ch === 'B' ? '#f2c230' : d ? '#48106e' : '#6a1b9a';
+}
+// детали поверх тела
+function dress(o, R) {
+  if (o === 'air') { R(2,3,7,3,'#d7262f'); R(3,2,5,1,'#d7262f'); R(2,5,7,1,'#fff'); R(4,3,2,1,'#ffd52e'); R(5,12,5,2,'#d7262f'); R(7,14,2,3,'#d7262f'); }
+  if (o === 'great') {
+    R(11,23,17,1,'#fff');
+    [[15,27],[21,26],[24,28],[22,29],[25,25]].forEach(([x,y]) => R(x,y,1,1,'#fff'));
+    R(17,24,5,3,'#12318a'); R(19,24,1,3,'#fff'); R(17,25,5,1,'#fff'); R(19,25,1,1,'#e4002b'); R(17,24,1,1,'#e4002b'); R(21,26,1,1,'#e4002b');
+    R(8,21,20,2,'#191418'); R(9,20,6,4,'#f0b512'); R(10,19,4,6,'#f0b512'); R(11,21,2,2,'#fff3a8'); R(17,21,2,2,'#f0b512'); R(22,21,2,2,'#f0b512');
+  }
+  if (o === 'gp') { R(1,3,9,4,'#f4f4f6'); R(2,2,7,1,'#f4f4f6'); R(1,4,9,1,'#d81f2a'); R(0,6,6,2,'#1b2233'); R(1,6,2,1,'#7fd4ff'); R(12,16,3,3,'#fff'); R(13,17,1,1,'#d81f2a'); }
+  if (o === 'santa') {
+    R(0,11,7,3,'#fff'); R(1,14,7,3,'#fff'); R(3,17,5,2,'#fff'); R(4,19,3,1,'#fff');
+    R(2,4,8,2,'#fff'); R(3,2,6,2,'#c9202c'); R(5,0,5,2,'#c9202c'); R(10,1,2,3,'#fff'); R(13,21,3,4,'#ffd52e'); R(14,22,1,2,'#241a1c');
+  }
+  if (o === 'diver') { R(1,5,8,1,'#1b2233'); R(1,6,4,3,'#7fe6ff'); R(2,6,1,1,'#fff'); R(9,2,1,8,'#ffd21f'); R(7,9,3,1,'#ffd21f'); R(17,9,9,4,'#c3ccd6'); R(18,8,7,1,'#c3ccd6'); R(16,10,1,2,'#596270'); R(20,9,1,4,'#596270'); }
+  if (o === 'elite') {
+    for (let i = 0; i < 17; i++) { const x = 11 + i, y = 12 + Math.floor(i / 3); R(x, y, 2, 5 + Math.floor(i / 2), '#b3122b'); R(x, y + 5 + Math.floor(i / 2), 2, 2, i % 3 ? '#fff' : '#241a1c'); }
+    R(5,12,7,3,'#fff'); R(6,13,1,1,'#241a1c'); R(9,13,1,1,'#241a1c'); R(8,15,2,3,'#f2c230');
+    R(1,3,9,2,'#ffd52e'); R(1,0,1,3,'#ffd52e'); R(3,1,1,2,'#ffd52e'); R(5,-1,1,4,'#ffd52e'); R(7,1,1,2,'#ffd52e'); R(9,0,1,3,'#ffd52e'); R(3,3,1,1,'#e63b32'); R(5,3,1,1,'#3ad0ff'); R(7,3,1,1,'#e63b32');
+  }
+}
+function roo(c, s, x, y, dir, pose = 'idle', scale = 1) {
+  const u = 4, bob = pose === 'idle' && Math.floor(performance.now() / 350) % 2 ? u : 0;
+  c.save(); c.translate(x, y); c.scale(dir * scale, scale);
+  c.fillStyle = '#0006'; c.fillRect(-19*u, -u, 34*u, u); c.fillRect(-13*u, 0, 17*u, u);
+  if (pose === 'ko') { c.translate(0, -140); c.scale(1, -1); }
+  c.scale(-1, 1); c.imageSmoothingEnabled = false;
+  c.drawImage(sprite(s, pose), -40*u, -46*u + bob, 80*u, 50*u);
+  if (s.smoke) {
+    const now = performance.now();
+    for (let i = 0; i < 22; i++) {
+      const k = (now / 1600 + i * .137) % 1, size = u * (1 + Math.round((1 - k) * 2));
+      c.globalAlpha = .55 * (1 - k); c.fillStyle = s.smoke;
+      c.fillRect(Math.round((Math.sin(i * 9.7) * 18 + Math.sin(k * 6 + i) * 3)) * u, Math.round(-4 - (i % 5) * 5 - k * 20) * u, size, size);
+    }
+    c.globalAlpha = 1;
+  }
+  if (s.sparkle) for (let i = 0; i < 9; i++) if ((Math.floor(performance.now()/200) + i) % 3) {
+    c.fillStyle = '#fff'; c.fillRect(Math.round(Math.sin(i*7)*14)*u, Math.round(-18 + Math.cos(i*5)*17)*u, u, u);
+  }
+  c.restore();
+}
+
+// оформление ринга: небо сверху, небо снизу, пол, кромка
+const RINGS = {
+  classic:['#1b1140','#7a3b72','#3b9aa8','#bfeee6'],
+  neon:   ['#05010f','#3a0a6b','#15103a','#ff3df2'],
+  outback:['#3b1c5a','#ff8a3d','#b5532a','#ffd9a0'],
+};
+function background(c) {
+  const ring = paid.includes(save.ring) ? RINGS[save.ring] : RINGS.classic;
+  const g = c.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, ring[0]); g.addColorStop(1, ring[1]);
+  c.fillStyle = g; c.fillRect(-20, -20, 400, 400);
+  for (let i = 0; i < 3; i++) { c.fillStyle = '#ffffff10'; c.beginPath(); c.moveTo(60 + i*120, -20); c.lineTo(i*120 - 10, 260); c.lineTo(140 + i*120, 260); c.fill(); }
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 13; i++)
+    oval(c, i*30 + (r%2)*15, 180 + r*22 + Math.sin(performance.now()/300 + i*r) * 2, 11, 12, ['#2b1d4f','#35245c','#40296a'][r], 0, false);
+  c.fillStyle = ring[2]; c.fillRect(-20, 260, 400, 130);
+  c.fillStyle = ring[3]; c.fillRect(-20, 260, 400, 7);
+  ['#ff5a4d','#fff','#4d8bff'].forEach((col, i) => { c.fillStyle = col; c.fillRect(-20, 185 + i*25, 400, 4); });
+}
+
+// ---------- Бой ----------
+let F = null, me, foe, fx = [], shake = 0, last = 0;
+const fighter = hp => ({hp, max:hp, pose:'idle', until:0, stun:0});
+const setPose = (f, p, ms) => { f.pose = p; f.until = performance.now() + ms; };
+const float = (text, x, y, color = '#ffd23f') => fx.push({text, x, y, color, t:800});
+
+const BOSS = rival('БОСС: Железный Макс', 'gold');
+const today = () => new Date().toDateString();
+const earn = n => { if (paid.includes('vip')) n *= 2; save.coins += n; return n; };
+const title = () => {
+  const n = F.foe.name, m = F.mode;
+  $('foeName').textContent = m === 'survival' ? `Волна ${F.L}: ${n}` : m === 'boss' ? n : m === 'defense' ? `🏅 Защита пояса: ${n}`
+    : m === 'tourq' || m === 'tourf' ? `${STAGES[F.stage]}: ${n}` : m === 'full' ? `Полный бой: ${n}` : `Уровень ${save.level}: ${n}`;
+};
+function startFight(mode = 'career') {
+  refreshQuests();
+  const stage = mode === 'tourq' ? save.tq : mode === 'tourf' ? save.tf : 0;
+  const rounds = mode === 'full' ? 3 : mode === 'defense' ? 5 : mode === 'tourf' ? (stage === 3 ? 5 : 3) : 0;
+  const base = Math.min(12, save.level);
+  const L = mode === 'survival' ? 1 : mode === 'boss' ? Math.max(6, save.level + 2) : mode === 'defense' ? base + 4
+    : mode === 'tourq' || mode === 'tourf' ? base + stage * 2 : rounds ? base : save.level;
+  const foeSkin = mode === 'boss' ? BOSS : mode === 'defense' ? rival('Претендент Виктор', 'elite')
+    : stage === 3 ? rival('Финалист Леон', 'gold') : FOES[(save.level - 1 + stage) % FOES.length];
+  F = {mode, L, stage, rounds, round:1, time:60000, phase:'fight', log:[], dealt:0, taken:0, landed:0, got:0, stamina:100, style:'',
+    foe:foeSkin, energy:0, combo:0, comboT:0, cd:0, attack:null, wait:1300, blockAt:0, blocking:false, over:false};
+  me = fighter(100); foe = fighter(rounds ? 100 : mode === 'boss' ? 250 + L * 25 : 70 + L * 18); fx = []; shake = 0;
+  title(); hint(); show('game');
+}
+
+// Урон в полных боях: меньше число - чаще решает суд
+const FULL = {out:.045, in:.11, weak:50, ko:.06};
+
+// ---------- Раунды и судьи ----------
+function endRound() {
+  F.log.push([F.dealt, F.taken]); F.dealt = F.taken = 0; F.attack = null; F.blocking = false;
+  if (F.round >= F.rounds) return decision();
+  F.phase = 'break'; F.left = 60000; F.style = ''; F.healMe = 20; F.healFoe = 18;
+  $('cornerTitle').textContent = `Раунд ${F.round} окончен`;
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.remove('on'));
+  $('corner').classList.remove('hidden');
+}
+function heal(k) {
+  const a = Math.min(F.healMe, k), b = Math.min(F.healFoe, k);
+  me.hp = Math.min(100, me.hp + a); foe.hp = Math.min(100, foe.hp + b); F.healMe -= a; F.healFoe -= b;
+}
+function nextRound() {
+  if (!F || F.phase !== 'break') return;
+  heal(100); F.phase = 'fight'; F.round++; F.time = 60000; F.wait = 1500; F.stamina = 100;
+  $('corner').classList.add('hidden'); float(`РАУНД ${F.round}`, 180, 90);
+}
+function breakTick(dt) {
+  F.left -= dt; heal(dt / 300);
+  $('cornerTime').textContent = `Перерыв: ${Math.ceil(F.left / 1000)} с · здоровье ${Math.round(me.hp)}`;
+  if (F.left <= 0) nextRound();
+}
+function decision() {
+  const cards = [0,1,2].map(() => {
+    let a = 0, b = 0;
+    F.log.forEach(([d, t]) => {
+      if (!d && !t) { a += 10; b += 10; return; }
+      const x = d * (.85 + Math.random() * .3), y = t * (.85 + Math.random() * .3), mine = x > y;
+      const low = (mine ? y : x) < (mine ? x : y) * .35 ? 8 : 9;
+      a += mine ? 10 : low; b += mine ? low : 10;
+    });
+    const total = k => F.log.reduce((n, r) => n + r[k], 0);
+    if (a === b) { if (total(0) >= total(1)) a++; else b++; }
+    return {a, b, win: a > b};
+  });
+  const votes = cards.filter(c => c.win).length, win = votes >= 2;
+  finish(win, `Решением судей (${votes === 3 || votes === 0 ? 'единогласно' : 'раздельным решением'})\n${cards.map(c => `${c.a}:${c.b}`).join('   ')}`);
+}
+
+function hit(target, dmg, big) {
+  const mine = target === foe;
+  if (F.rounds) {
+    dmg *= mine ? FULL.out : FULL.in;
+    if (F.style === 'attack') dmg *= mine ? 1.25 : 1.1;
+    if (F.style === 'defend') dmg *= mine ? .9 : .65;
+  }
+  if (mine) { F.dealt += dmg; F.landed++; } else { F.taken += dmg; F.got++; }
+  target.hp = Math.max(0, target.hp - dmg);
+  // сильный удар по ослабленному может сразу отправить в нокаут
+  if (F.rounds && big && target.hp < FULL.weak && Math.random() < FULL.ko) target.hp = 0;
+  setPose(target, 'hurt', 220); shake = big ? 250 : 90; buzz(big ? 'heavy' : 'light');
+  float('-' + (dmg < 1 ? dmg.toFixed(1) : Math.round(dmg)), mine ? 260 : 90, 130, mine ? '#ffd23f' : '#ff6b5e');
+}
+
+function punch() {
+  if (F && F.mode === 'pads') return padHit('punch');
+  if (!F || F.over || F.phase === 'break' || F.cd > 0 || F.blocking) return;
+  F.combo = F.comboT > 0 ? F.combo + 1 : 1; F.comboT = 650; F.cd = 250;
+  const third = F.combo === 3; if (third) { F.combo = 0; F.cd = 450; }
+  let power = 1;
+  if (F.rounds) { const cost = third ? 14 : 8; if (F.stamina < cost) power = .35; F.stamina = Math.max(0, F.stamina - cost); }
+  setPose(me, third ? 'hook' : 'jab', third ? 300 : 180);
+  const guard = !F.attack && foe.stun <= 0 && Math.random() < Math.min(.35, .05 + F.L * .025);
+  if (guard && !third) { setPose(foe, 'block', 250); float('БЛОК', 260, 130, '#fff'); return; }
+  hit(foe, (third ? 13 : 5) * power * (1 + save.power * .1) * (foe.stun > 0 ? 1.5 : 1), third);
+  F.energy = Math.min(100, F.energy + (third ? 16 : 7) * power);
+}
+
+function superPunch() {
+  if (F && F.mode === 'pads') return padHit('super');
+  if (!F || F.over || F.phase === 'break' || F.energy < 100) return;
+  F.energy = 0; F.attack = null; save.supers++;
+  setPose(me, 'super', 500); foe.stun = 900; hit(foe, 38 * (1 + save.power * .1), true);
+  float('СУПЕРПИНОК!', 180, 80);
+}
+
+function foeHits() {
+  const big = F.attack.big, dmg = (big ? 20 : 9) * (.8 + F.L * .08);
+  setPose(foe, big ? 'hook' : 'jab', 300); F.attack = null;
+  if (F.blocking && performance.now() - F.blockAt < 380) {
+    foe.stun = 1100; save.parries++; F.energy = Math.min(100, F.energy + 25); float('УКЛОН!', 100, 90, '#5ff0ff'); buzz('medium');
+  } else if (F.blocking) { hit(me, dmg * .2); F.energy = Math.min(100, F.energy + 5); }
+  else { hit(me, dmg, big); F.combo = 0; }
+}
+
+function update(dt) {
+  F.cd -= dt; F.comboT -= dt; foe.stun -= dt;
+  F.stamina = Math.min(100, F.stamina + dt * (F.blocking ? .007 : .012));
+  if (foe.stun > 0) F.attack = null;
+  else if (F.attack) { F.attack.t -= dt; if (F.attack.t <= 0) foeHits(); }
+  else if ((F.wait -= dt) <= 0) {
+    const big = Math.random() < .25, D = Math.min(F.L, 16);
+    F.attack = {big, t: Math.max(420, (big ? 950 : 700) - D * 22)};
+    F.wait = Math.max(500, 1350 - D * 60) + Math.random() * 500;
+  }
+  if (foe.hp <= 0) finish(true); else if (me.hp <= 0) finish(false);
+  else if (F.rounds && (F.time -= dt) <= 0) endRound();
+}
+
+function finish(win, how) {
+  if (F.mode !== 'pads') save.fights++;
+  const m = F.mode, ko = foe.hp <= 0 || me.hp <= 0;
+  if (win && ko && m !== 'pads') save.kos++;
+  if (m === 'survival' && win) {
+    save.wins++; save.quickWins++; F.L++; F.foe = FOES[(F.L - 1) % FOES.length]; foe = fighter(70 + F.L * 18);
+    F.attack = null; F.wait = 1500; me.hp = Math.min(100, me.hp + 20);
+    float('СЛЕДУЮЩИЙ!', 180, 80); title(); persist(); return;
+  }
+  if (win && m !== 'pads' && m !== 'survival') { save.wins++; if (F.rounds) save.fullWins++; else save.quickWins++; }
+  let prize, msg = win ? 'Победа' : 'Поражение';
+  if (m === 'survival') {
+    const beaten = F.L - 1; prize = 5 + beaten * 15; save.best = Math.max(save.best || 0, beaten); msg = `Побеждено подряд: ${beaten}`;
+  } else if (m === 'pads') {
+    prize = F.score * 2; save.pads = Math.max(save.pads || 0, F.score); msg = `Очки: ${F.score}`;
+  } else if (m === 'boss') {
+    prize = win && save.bossDay !== today() ? 200 : 10; if (win) save.bossDay = today();
+    msg = win ? 'Босс повержен' : 'Босс устоял';
+  } else if (m === 'full') {
+    prize = win ? 150 + save.level * 10 : 30; if (win) save.level++;
+  } else if (m === 'defense') {
+    prize = win ? 1000 + save.level * 50 : 50; if (win) save.defenses++;
+    msg = win ? 'Пояс защищён' : 'Пояс потерян';
+  } else if (m === 'tourq' || m === 'tourf') {
+    const full = m === 'tourf', key = full ? 'tf' : 'tq', champ = win && F.stage === 3;
+    prize = champ ? (full ? 3000 : 400) : win ? (full ? 150 : 25) : (full ? 50 : 10);
+    msg = champ ? 'Ты чемпион турнира' : win ? `Проход дальше: ${STAGES[F.stage + 1]}` : 'Вылет из турнира';
+    save[key] = win && !champ ? F.stage + 1 : 0; if (champ) save.tourWins++;
+  } else {
+    prize = win ? 30 + save.level * 10 : 8; if (win) save.level++;
+  }
+  F.over = true; F.blocking = false; prize = earn(prize);
+  float(m === 'pads' ? 'СТОП!' : F.rounds && !ko ? 'ГОНГ!' : win ? (paid.includes('rocket') ? '🚀 В КОСМОС!' : 'НОКАУТ!') : 'ПОРАЖЕНИЕ', 180, 80, win ? '#ffd23f' : '#ff6b5e');
+  persist();
+  const fight = F;
+  setTimeout(() => {
+    if (F !== fight) return;
+    if (!F.rounds) { show('menu'); return toast(`${msg}! +${prize} монет`); }
+    $('resTitle').textContent = msg;
+    $('resText').textContent = `${how || (win ? 'Нокаутом' : 'Соперник победил нокаутом') + ` в ${F.round} раунде`}\nПопаданий: ${F.landed}, пропущено: ${F.got}\n+${prize} монет`;
+    $('result').classList.remove('hidden');
+  }, 1500);
+}
+
+// ---------- Режим «Лапы»: реакция на цвет ----------
+const PADS = {punch:['#e84b3c','УДАР'], block:['#3478e5','БЛОК'], super:['#f2a900','СУПЕР']};
+function nextPad() {
+  const keys = Object.keys(PADS); F.pad = keys[Math.floor(Math.random() * 3)];
+  F.limit = F.left = Math.max(520, 1600 - F.score * 35);
+}
+function miss() { F.lives--; F.combo = 0; setPose(me, 'hurt', 250); shake = 200; buzz('heavy'); float('МИМО', 180, 100, '#ff6b5e'); if (F.lives > 0) nextPad(); else finish(false); }
+function padHit(key) {
+  if (F.over) return;
+  if (key !== F.pad) return miss();
+  F.combo++; const n = F.combo >= 10 ? 3 : F.combo >= 5 ? 2 : 1; F.score += n;
+  setPose(me, key === 'block' ? 'block' : key === 'super' ? 'super' : 'jab', 200); buzz('light');
+  float('+' + n, 180, 100); nextPad();
+}
+function startPads() {
+  F = {mode:'pads', score:0, lives:3, combo:0, over:false}; me = fighter(100); foe = fighter(100); fx = []; shake = 0;
+  nextPad(); F.limit = F.left = 2500;
+  $('foeName').textContent = 'Лапы: жми кнопку того же цвета'; hint(); show('game');
+}
+function hint() {
+  $('hint').textContent = F.mode === 'pads' ? 'Красный круг: УДАР. Синий: БЛОК. Жёлтый: СУПЕР. Есть 3 жизни.'
+    : F.rounds ? 'Береги выносливость (синяя шкала): без неё удары слабые. БЛОК перед ударом даёт уклон.' : 'Жми УДАР: третий подряд сильный. БЛОК прямо перед ударом даёт уклон и оглушает.';
+}
+function drawPads(dt) {
+  const c = $('arena').getContext('2d'), now = performance.now();
+  c.save(); if (shake > 0) c.translate(Math.random()*8 - 4, Math.random()*8 - 4);
+  background(c);
+  roo(c, SKINS[save.skin] || SKINS.classic, 105, 320, 1, now < me.until ? me.pose : 'idle');
+  const [col, name] = PADS[F.pad];
+  oval(c, 260, 165, 55, 55, col);
+  c.beginPath(); c.arc(260, 165, 66, -1.57, -1.57 + 6.28 * Math.max(0, F.left / F.limit)); c.lineWidth = 7; c.strokeStyle = '#fff'; c.stroke();
+  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '900 24px system-ui'; c.fillText(name, 260, 173);
+  c.font = '900 22px system-ui'; c.fillText(`Очки ${F.score}`, 90, 36); c.fillText('❤'.repeat(Math.max(0, F.lives)), 290, 36);
+  drawFx(c, dt); c.restore();
+  $('super').classList.add('ready');
+}
+function drawFx(c, dt) {
+  fx = fx.filter(e => (e.t -= dt) > 0);
+  c.textAlign = 'center'; c.font = '900 26px system-ui'; c.lineWidth = 5; c.strokeStyle = '#2a1620';
+  fx.forEach(e => { const y = e.y - (800 - e.t) * .05; c.strokeText(e.text, e.x, y); c.fillStyle = e.color; c.fillText(e.text, e.x, y); });
+}
+
+function bar(c, x, y, w, v, color, right) {
+  c.fillStyle = '#0009'; c.beginPath(); c.roundRect(x, y, w, 13, 7); c.fill();
+  const n = Math.max(0, (w - 4) * v);
+  if (n > 0) { c.fillStyle = color; c.beginPath(); c.roundRect(right ? x + w - 2 - n : x + 2, y + 2, n, 9, 5); c.fill(); }
+}
+
+function drawArena(dt) {
+  const c = $('arena').getContext('2d'), now = performance.now();
+  c.save(); if (shake > 0) c.translate(Math.random()*8 - 4, Math.random()*8 - 4);
+  background(c);
+  const pose = f => f.hp <= 0 ? 'ko' : now < f.until ? f.pose : 'idle';
+  let mp = pose(me); if (mp === 'idle' && F.blocking) mp = 'block';
+  roo(c, SKINS[save.skin] || SKINS.classic, 95 + (mp === 'jab' || mp === 'hook' || mp === 'super' ? 20 : 0), 320, 1, mp, .92);
+  let ex = 265, ey = 320;
+  const k = F.over && foe.hp <= 0 && paid.includes('rocket');
+  if (k) { F.fly = (F.fly || 0) + dt; ex += F.fly * .08; ey -= F.fly * .28; }
+  roo(c, F.foe, ex - (['jab','hook'].includes(pose(foe)) ? 30 : 0), ey, -1, pose(foe), F.mode === 'boss' ? 1 : .92);
+  c.textAlign = 'center';
+  if (F.attack) { c.font = '900 ' + (F.attack.big ? 58 : 42) + 'px system-ui'; c.fillStyle = F.attack.big ? '#ff4038' : '#ffd23f'; c.fillText(F.attack.big ? '‼' : '!', 260, 105); }
+  if (foe.stun > 0 && !F.over) { c.font = '28px system-ui'; c.fillStyle = '#fff'; c.fillText('💫', 250, 115); }
+  if (F.over && foe.hp <= 0 && paid.includes('fireworks')) {
+    for (let k = 0; k < 4; k++) {
+      const t = (now / 700 + k * .27) % 1;
+      c.fillStyle = ['#ffd23f','#ff4d6d','#5ff0ff','#7dff7a'][k];
+      for (let i = 0; i < 14; i++) c.fillRect(60 + k * 80 + Math.cos(i * .45) * t * 55, 90 + (k % 2) * 50 + Math.sin(i * .45) * t * 55, 5, 5);
+    }
+  }
+  c.restore();
+  bar(c, 12, 14, 156, me.hp / me.max, '#5fe070'); bar(c, 192, 14, 156, foe.hp / foe.max, '#5fe070', true);
+  bar(c, 12, 32, 120, F.energy / 100, '#ffc21f');
+  if (F.rounds) {
+    bar(c, 12, 50, 120, F.stamina / 100, '#4db4ff');
+    c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = "20px 'Russo One', system-ui";
+    c.fillText(`Раунд ${F.round}/${F.rounds}  ${Math.max(0, Math.ceil(F.time / 1000))} с`, 348, 52);
+  }
+  drawFx(c, dt);
+  $('super').classList.toggle('ready', F.energy >= 100);
+}
+
+// ---------- Меню ----------
+let tab = 'home', preview = null, screen = 'splash';
+function show(name) {
+  screen = name;
+  ['corner','result'].forEach(n => $(n).classList.add('hidden'));
+  ['splash','menu','game'].forEach(n => $(n).classList.toggle('hidden', n !== name));
+  if (name === 'menu') render();
+}
+
+function card(text, label, fn, sel) {
+  const d = document.createElement('div'); d.className = 'card' + (sel ? ' sel' : '');
+  const s = document.createElement('span'); s.textContent = text; d.appendChild(s);
+  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = e => { e.stopPropagation(); fn(); }; d.appendChild(b); }
+  $('list').appendChild(d); return d;
+}
+function big(text, cls, fn) {
+  const b = document.createElement('button'); b.className = cls; b.textContent = text; b.onclick = fn; b.style.flexShrink = 0; $('list').appendChild(b);
+}
+
+function render() {
+  $('rank').textContent = `${save.avatar} ${save.nick === 'Боец' ? T(save.nick) : save.nick} ›`;
+  document.querySelector('.stage').classList.toggle('hidden', ['profile','quests','settings'].includes(tab));
+  $('coins').textContent = `🪙 ${save.coins}`;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  refreshQuests();
+  document.querySelector('[data-t=quests]').firstChild.textContent = claimable() ? '🔴' : '📜';
+  $('list').innerHTML = '';
+  $('belt').classList.toggle('hidden', (preview || save.skin) !== 'great');
+  if (tab === 'home') {
+    big('В БОЙ', 'main', () => startFight());
+    const li = LEAGUES.reduce((a, l, i) => save.wins >= l.wins ? i : a, 0), lg = LEAGUES[li], next = LEAGUES[li + 1];
+    const claim = LEAGUES.findIndex((l, i) => i > 0 && i <= li && !save.done.includes('league' + i));
+    const d = card(`${lg.icon} ${lg.name}${next ? `: ещё ${next.wins - save.wins} побед до следующей` : ''}`, claim > 0 ? `+${LEAGUES[claim].prize} 🪙` : '', () => {
+      save.done.push('league' + claim); save.coins += LEAGUES[claim].prize; persist(); render();
+    });
+    d.firstChild.insertAdjacentHTML('beforeend', `<div class="bar"><i style="width:${next ? (save.wins - lg.wins) / (next.wins - lg.wins) * 100 : 100}%"></i></div>`);
+    d.firstChild.style.flex = 1;
+    const yesterday = new Date(Date.now() - 864e5).toDateString();
+    big(save.day === today() ? `🔥 Серия: ${save.streak || 1} дн. Приходи завтра` : '🎁 Забрать подарок дня', 'sec', () => {
+      if (save.day === today()) return;
+      save.streak = save.day === yesterday ? (save.streak || 0) + 1 : 1; save.day = today();
+      const n = earn(25 * Math.min(7, save.streak)); persist(); render(); toast(`День ${save.streak}: +${n} монет`);
+    });
+    const cost = 60 * (save.power + 1);
+    big(save.power >= 10 ? '💪 Сила на максимуме' : `💪 Тренировка ${save.power}/10: ${cost} 🪙`, 'sec', () => {
+      if (save.power >= 10) return;
+      if (save.coins < cost) return toast('Не хватает монет');
+      save.coins -= cost; save.power++; persist(); render();
+    });
+  } else if (tab === 'settings') {
+    renderSettings();
+  } else if (tab === 'profile') {
+    renderProfile();
+  } else if (tab === 'modes') {
+    const left = Math.floor(save.wins / 10) - save.defUsed;
+    card('🥊 Полный бой\n3 раунда по минуте, нокаут или судьи', 'Играть', () => startFight('full'));
+    card(`🏅 Защита пояса · 5 раундов\n${left > 0 ? `Попыток: ${left} · награда ${1000 + save.level * 50} 🪙` : `Ещё ${10 - save.wins % 10} побед до попытки`}`, left > 0 ? 'В бой' : '', () => {
+      if (!confirm(T('Потратить попытку защиты пояса?'))) return;
+      save.defUsed++; persist(); startFight('defense');
+    });
+    card(`🏆 Турнир: быстрые бои\n${STAGES[save.tq]} · приз 400 🪙`, 'Играть', () => startFight('tourq'));
+    card(`🏆 Турнир: полные бои\n${STAGES[save.tf]} · приз 3000 🪙`, 'Играть', () => startFight('tourf'));
+    card(`🔥 Выживание: бой за боем. Рекорд ${save.best || 0}`, 'Играть', () => startFight('survival'));
+    card(`🎯 Лапы: проверка реакции. Рекорд ${save.pads || 0}`, 'Играть', startPads);
+    card(save.bossDay === today() ? '👹 Босс дня побеждён ✓' : '👹 Босс дня: награда 200 🪙', 'Драться', () => startFight('boss'));
+    card('📣 Похвастаться рекордом перед другом', 'Позвать', share);
+  } else if (tab === 'skins') {
+    card(`Коллекция: ${Object.keys(SKINS).filter(has).length} из ${Object.keys(SKINS).length}`);
+    Object.entries(SKINS).forEach(([id, sk]) => {
+      const label = has(id) ? (save.skin === id ? '' : 'Надеть') : `${sk.coins} 🪙`;
+      const d = card(sk.name + (save.skin === id ? ' ✓' : ''), label, () => {
+        if (!has(id)) {
+          if (save.coins < sk.coins) return toast(`Не хватает ${sk.coins - save.coins} монет`);
+          save.coins -= sk.coins; save.mine.push(id);
+        }
+        save.skin = id; preview = null; persist(); render();
+      }, (preview || save.skin) === id);
+      d.onclick = () => { preview = id; const top = $('list').scrollTop; render(); $('list').scrollTop = top; };
+    });
+  } else if (tab === 'shop') {
+    card('💰 500 монет', '25 ⭐', () => buyStars('coins500'));
+    card('💰 2500 монет (выгоднее)', '100 ⭐', () => buyStars('coins2500'));
+    card('💰 10000 монет (самый выгодный)', '300 ⭐', () => buyStars('coins10000'));
+    card('👑 VIP: награды за бои x2', paid.includes('vip') ? 'Куплено' : '50 ⭐', () => paid.includes('vip') || buyStars('vip'));
+    card('🚀 Нокаут в космос', paid.includes('rocket') ? 'Куплено' : '15 ⭐', () => paid.includes('rocket') || buyStars('rocket'));
+    card('🎆 Салют после нокаута', paid.includes('fireworks') ? 'Куплено' : '20 ⭐', () => paid.includes('fireworks') || buyStars('fireworks'));
+    [['neon','🌃 Неоновый ринг'], ['outback','🌅 Ринг «Австралийский закат»']].forEach(([id, name]) => {
+      const own = paid.includes(id), on = save.ring === id;
+      card(name, !own ? '35 ⭐' : on ? 'Выключить' : 'Включить', () => {
+        if (!own) return buyStars(id);
+        save.ring = on ? 'classic' : id; persist(); render();
+      }, own && on);
+    });
+  } else {
+    renderQuests();
+  }
+}
+
+function renderProfile() {
+  const input = document.createElement('input');
+  input.value = save.nick === 'Боец' ? T(save.nick) : save.nick; input.maxLength = 16; input.id = 'nick'; input.setAttribute('aria-label', 'Ник');
+  input.onchange = () => { save.nick = input.value.trim() || 'Боец'; persist(); render(); };
+  const face = document.createElement('div'); face.className = 'face'; face.textContent = save.avatar;
+  $('list').append(face, input);
+  card(`Победы в быстрых боях: ${save.quickWins}\nПобеды в полных боях: ${save.fullWins}\nЗащит пояса: ${save.defenses}\nВыиграно турниров: ${save.tourWins}\nНокаутов: ${save.kos}`);
+  AVATARS.forEach(a => {
+    const owned = a.id === '🦘' || save.avatars.includes(a.id) || (a.key && save[a.key] >= a.need);
+    const note = a.key ? `${a.text} (${Math.min(save[a.key], a.need)}/${a.need})` : a.coins ? 'За монеты' : 'Базовый';
+    card(`${a.id}  ${note}`, save.avatar === a.id ? '' : owned ? 'Выбрать' : a.coins ? `${a.coins} 🪙` : '', () => {
+      if (!owned) { if (save.coins < a.coins) return toast('Не хватает монет'); save.coins -= a.coins; save.avatars.push(a.id); }
+      save.avatar = a.id; persist(); const top = $('list').scrollTop; render(); $('list').scrollTop = top;
+    }, save.avatar === a.id).style.opacity = owned || a.coins ? 1 : .5;
+  });
+}
+
+// Цепочки заданий: после награды сразу открывается следующая ступень, конца нет
+const CHAINS = [
+  {key:'wins',     text:'Выиграй боёв',              steps:[1,5,20,50,100,200,350,500], prize:50},
+  {key:'quickWins',text:'Побед в быстрых боях',      steps:[3,10,30,75,150,300],        prize:60},
+  {key:'fullWins', text:'Побед в полных боях',       steps:[1,3,10,25,50,100],          prize:120},
+  {key:'kos',      text:'Отправь в нокаут',          steps:[3,10,30,75,150,300],        prize:70},
+  {key:'parries',  text:'Сделай уклонов',            steps:[5,25,75,200,500,1000],      prize:60},
+  {key:'supers',   text:'Используй супер',           steps:[3,15,50,120,300,700],       prize:50},
+  {key:'defenses', text:'Защити пояс',               steps:[1,3,7,15,30],               prize:400},
+  {key:'tourWins', text:'Выиграй турниров',          steps:[1,3,7,15,30],               prize:350},
+  {key:'best',     text:'Выживание: побед подряд',   steps:[3,6,10,15,20,30],           prize:100},
+  {key:'pads',     text:'Лапы: набери очков',        steps:[20,50,90,140,200,300],      prize:80},
+  {key:'skins',    text:'Собери скинов',             steps:[2,4,6,8,10],                prize:200, fixed:true},
+];
+const DAILY = [
+  {key:'fights', text:'Проведи боёв',     need:5, prize:60}, {key:'wins',   text:'Выиграй боёв',        need:3, prize:80},
+  {key:'kos',    text:'Отправь в нокаут', need:2, prize:70}, {key:'parries',text:'Сделай уклонов',      need:8, prize:60},
+  {key:'supers', text:'Используй супер',  need:3, prize:50}, {key:'fullWins',text:'Выиграй полный бой', need:1, prize:120},
+];
+const WEEKLY = [
+  {key:'wins', text:'Выиграй боёв за неделю', need:30, prize:600}, {key:'fullWins', text:'Выиграй полных боёв за неделю', need:7, prize:700},
+  {key:'kos',  text:'Нокаутов за неделю',     need:20, prize:500},
+];
+const value = key => key === 'skins' ? Object.keys(SKINS).filter(has).length : save[key] || 0;
+const target = (ch, i) => i < ch.steps.length ? ch.steps[i] : ch.fixed ? null : ch.steps.at(-1) * (i - ch.steps.length + 2);
+const reward = (ch, i) => ch.prize * Math.min(12, i + 1);
+function refreshQuests() {
+  const d = new Date(), day = d.toDateString();
+  const week = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
+  const snap = list => Object.fromEntries(list.map(q => [q.key, save[q.key] || 0]));
+  if (save.daily?.id !== day) {
+    const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+    save.daily = {id:day, list:[0,1,2].map(i => (n + i * 2) % DAILY.length), base:snap(DAILY), got:[]};
+  }
+  if (save.weekly?.id !== week) save.weekly = {id:week, base:snap(WEEKLY), got:[]};
+  persist();
+}
+const timedList = () => [
+  ...save.daily.list.map(i => ({...DAILY[i], box:save.daily, tag:i})),
+  ...WEEKLY.map((q, i) => ({...q, box:save.weekly, tag:i, week:true})),
+];
+function claimable() {
+  return timedList().some(q => !q.box.got.includes(q.tag) && value(q.key) - q.box.base[q.key] >= q.need)
+    || CHAINS.some(ch => { const i = save.chain[ch.key] || 0, t = target(ch, i); return t && value(ch.key) >= t; });
+}
+function questCard(text, n, need, prize, done, claim) {
+  const ready = !done && n >= need;
+  const d = card(`${text}\n${done ? 'Выполнено ✓' : `${Math.min(n, need)}/${need} · ${prize} 🪙`}`, ready ? 'Забрать' : '', () => {
+    claim(); save.coins += prize; persist(); const top = $('list').scrollTop; render(); $('list').scrollTop = top; toast(`+${prize} монет`);
+  }, ready);
+  d.firstChild.style.flex = 1;
+  d.firstChild.insertAdjacentHTML('beforeend', `<div class="bar"><i style="width:${done ? 100 : Math.min(100, n / need * 100)}%"></i></div>`);
+  if (done) d.style.opacity = .5;
+}
+function renderQuests() {
+  const head = t => { const h = document.createElement('b'); h.textContent = t; h.style.padding = '6px 2px 0'; $('list').appendChild(h); };
+  const timed = q => questCard(q.text, value(q.key) - q.box.base[q.key], q.need, q.prize, q.box.got.includes(q.tag), () => q.box.got.push(q.tag));
+  const all = timedList(), daily = all.filter(q => !q.week);
+  head('☀️ Задания дня');
+  daily.forEach(timed);
+  questCard('Бонус: забери все 3 задания дня', save.daily.got.filter(t => t !== 'bonus').length, 3, 150, save.daily.got.includes('bonus'), () => save.daily.got.push('bonus'));
+  head('📅 Задания недели');
+  all.filter(q => q.week).forEach(timed);
+  head('🏔️ Путь легенды');
+  CHAINS.forEach(ch => {
+    const i = save.chain[ch.key] || 0, t = target(ch, i);
+    questCard(`${ch.text} · ступень ${t ? i + 1 : i}`, value(ch.key), t || ch.steps.at(-1), reward(ch, i), !t, () => { save.chain[ch.key] = i + 1; });
+  });
+}
+
+// ---------- Настройки, фоны и обучение ----------
+const rays = (a, b) => `repeating-conic-gradient(from 0deg at 50% 28%,#ffffff0a 0 8deg,#0000 8deg 16deg),radial-gradient(circle at 50% 28%,${a},${b} 68%)`;
+const dots = (c, s) => `radial-gradient(${c} 2px,#0000 3px) 0 0/${s}px ${s}px`;
+const BGS = [
+  rays('#5b2f93','#140f2b'), rays('#b3323f','#22070d'), rays('#1f6fb8','#06142b'), rays('#1f8f63','#051d17'),
+  'linear-gradient(#24104f,#a33b72 55%,#f08a4b 80%,#3a1c22)',
+  'linear-gradient(#02040f,#0d2350 60%,#14706a)',
+  `${dots('#ffffff99', 67)},${dots('#ffffff55', 41)},linear-gradient(#05061a,#1b1147)`,
+  'repeating-linear-gradient(45deg,#ffffff0d 0 18px,#0000 18px 36px),linear-gradient(#3b3f4c,#14151b)',
+  'linear-gradient(90deg,#ff3df222 1px,#0000 1px) 0 0/34px 34px,linear-gradient(#3df2ff22 1px,#0000 1px) 0 0/34px 34px,linear-gradient(#12042a,#05010f)',
+  'linear-gradient(#0b4f7a,#0a8aa0 45%,#04283f)',
+  `${dots('#ffd23f55', 46)},linear-gradient(#4a3305,#171003)`,
+  'linear-gradient(160deg,#7b2ff7,#1b1140 45%,#f72f8e)',
+];
+const applyBg = () => $('menu').style.background = BGS[save.bg] || BGS[0];
+function renderSettings() {
+  const head = t => { const h = document.createElement('b'); h.textContent = t; $('list').appendChild(h); };
+  head('⚙️ Настройки');
+  big('📖 Обучение', 'main', openHelp);
+  head('Язык');
+  const row = document.createElement('div'); row.className = 'grid2';
+  [['ru','🇷🇺 Русский'], ['en','🇬🇧 English']].forEach(([id, name]) => {
+    const b = document.createElement('button'); b.className = 'sec' + (LANG === id ? ' on' : ''); b.textContent = name; b.dataset.lang = id;
+    // название языка не переводим
+    b.onclick = () => { if (LANG === id) return; save.lang = id; persist(); location.reload(); };
+    row.appendChild(b);
+  });
+  $('list').appendChild(row);
+  big(save.vibro === false ? 'Вибрация: выключена' : 'Вибрация: включена', 'sec', () => { save.vibro = save.vibro === false; persist(); render(); buzz('light'); });
+  head('Фон меню (все бесплатные)');
+  const grid = document.createElement('div'); grid.className = 'grid4';
+  BGS.forEach((bg, i) => {
+    const b = document.createElement('button'); b.className = 'swatch' + ((save.bg || 0) === i ? ' on' : ''); b.style.background = bg;
+    b.setAttribute('aria-label', 'Background ' + (i + 1));
+    b.onclick = () => { save.bg = i; persist(); applyBg(); const top = $('list').scrollTop; render(); $('list').scrollTop = top; };
+    grid.appendChild(b);
+  });
+  $('list').appendChild(grid);
+}
+const HELP = {
+ru:[
+ ['🎮 Управление','УДАР: нажимай, чтобы бить. Третий удар подряд сильный и пробивает блок.\nБЛОК: держи, чтобы получать меньше урона.\nСУПЕР: загорается, когда жёлтая шкала полная. Мощный пинок, который оглушает.'],
+ ['💨 Уклон','Над соперником появляется «!» перед ударом. Нажми БЛОК прямо перед попаданием: ты увернёшься, а соперник будет оглушён. «‼» значит сильный удар.'],
+ ['🔋 Шкалы','Зелёная: здоровье. Жёлтая: супер. Синяя (только в полных боях): выносливость. Без неё удары слабые, дай ей восстановиться.'],
+ ['🥊 Быстрый бой','Кнопка «В БОЙ». Победи нокаутом и переходи на следующий уровень.'],
+ ['⏱️ Полный бой','3 раунда по 1 минуте, между ними перерыв 1 минута (можно пропустить). Здоровье частично восстанавливается. В перерыве выбери тактику. Если нокаута нет, победителя называют трое судей.'],
+ ['🏅 Защита пояса','Одна попытка за каждые 10 побед. 5 раундов, сильный соперник и большая награда. Выход из боя считается поражением.'],
+ ['🏆 Турниры','4 стадии: от 1/8 финала до финала, соперники всё сильнее. Быстрые или полные бои. В полном турнире финал из 5 раундов, а приз намного больше.'],
+ ['🔥 Другие режимы','Выживание: соперники без остановки. Лапы: жми кнопку того же цвета, что и круг. Босс дня: большая награда раз в день.'],
+ ['🪙 Монеты и прогресс','Монеты дают за бои, задания и подарок дня. На них покупай скины, аватарки и тренировку силы. Задания обновляются каждый день и каждую неделю.'],
+],
+en:[
+ ['🎮 Controls','PUNCH: tap to hit. Every third hit in a row is strong and breaks a block.\nBLOCK: hold to take less damage.\nSUPER: lights up when the yellow bar is full. A heavy kick that stuns.'],
+ ['💨 Dodging','A “!” appears above your opponent before a hit. Press BLOCK just before it lands: you dodge and the opponent is stunned. “‼” means a heavy hit.'],
+ ['🔋 Bars','Green: health. Yellow: super. Blue (full fights only): stamina. Punches are weak without it, so let it recover.'],
+ ['🥊 Quick fight','The FIGHT button. Win by knockout to reach the next level.'],
+ ['⏱️ Full fight','3 one-minute rounds with a one-minute break (you can skip it). Some health comes back. Pick a tactic during the break. With no knockout, three judges decide.'],
+ ['🏅 Title defense','One attempt for every 10 wins. 5 rounds, a tough opponent and a big reward. Leaving counts as a defeat.'],
+ ['🏆 Tournaments','4 stages from the round of 16 to the final, opponents get stronger. Quick or full fights. The full final has 5 rounds and the prize is much bigger.'],
+ ['🔥 Other modes','Survival: opponents keep coming. Pads: tap the button that matches the circle. Daily boss: a big reward once a day.'],
+ ['🪙 Coins and progress','Earn coins from fights, quests and the daily gift. Spend them on skins, avatars and power training. Quests refresh daily and weekly.'],
+]};
+function openHelp() {
+  const box = $('helpBody'); box.innerHTML = '';
+  HELP[LANG].forEach(([h, t]) => { const b = document.createElement('b'), p = document.createElement('p'); b.textContent = h; p.textContent = t; box.append(b, p); });
+  $('help').classList.remove('hidden'); box.scrollTop = 0;
+}
+
+// Впиши ссылку на своего бота, например https://t.me/my_bot
+const BOT_LINK = '';
+function share() {
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK || location.href.split('#')[0]) +
+    '&text=' + encodeURIComponent(T(`Kangaroo Legends: я победил ${save.best || 0} подряд. Побьёшь?`));
+  if (inTg) tg.openTelegramLink(url); else window.open(url);
+}
+
+// ---------- Оплата Stars ----------
+async function api(path, body) {
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...body, initData:tg.initData})});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function loadPaid() {
+  if (!inTg) return;
+  try { const me = await api('api/me', {}); paid = me.items;
+    const add = (me.coins || 0) - (save.credited || 0);
+    if (add > 0) { save.coins += add; save.credited = me.coins; persist(); toast(`Начислено ${add} монет`); } if (screen === 'menu') render(); } catch(e) {}
+}
+async function buyStars(item) {
+  if (!inTg) return toast('Покупка за звёзды работает только в Telegram');
+  try {
+    const {link} = await api('api/invoice', {item, lang:LANG});
+    tg.openInvoice(link, st => { if (st === 'paid') setTimeout(loadPaid, 1500); });
+  } catch(e) { toast('Покупки заработают после подключения сервера'); }
+}
+
+// ---------- Управление ----------
+const press = (id, down, up) => {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); down(); });
+  if (up) ['pointerup','pointercancel','pointerleave'].forEach(ev => b.addEventListener(ev, up));
+};
+press('punch', punch);
+press('super', superPunch);
+press('block', () => { if (F && F.mode === 'pads') return padHit('block'); if (F && !F.over) { F.blocking = true; F.blockAt = performance.now(); } }, () => { if (F) F.blocking = false; });
+$('belt').onclick = () => $('modal').classList.remove('hidden');
+$('closeModal').onclick = () => $('modal').classList.add('hidden');
+$('go').onclick = () => show('menu');
+$('quit').onclick = () => {
+  if (F && !F.over && ['defense','tourq','tourf'].includes(F.mode)) {
+    if (!confirm(T('Выход засчитается как поражение. Выйти?'))) return;
+    if (F.mode === 'tourq') save.tq = 0;
+    if (F.mode === 'tourf') save.tf = 0;
+  }
+  F = null; persist(); show('menu');
+};
+$('rank').onclick = () => { tab = 'profile'; preview = null; render(); };
+$('skip').onclick = nextRound;
+$('gear').onclick = () => { tab = 'settings'; preview = null; render(); };
+$('helpClose').onclick = () => $('help').classList.add('hidden');
+$('resOk').onclick = () => show('menu');
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
+  if (F.style) return;
+  F.style = b.dataset.style; b.classList.add('on'); if (F.style === 'rest') F.healMe += 15;
+});
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; preview = null; render(); });
+
+function loop(now) {
+  const dt = Math.min(50, now - last || 16); last = now; shake -= dt;
+  if (screen === 'game' && F) {
+    if (F.mode === 'pads') { if (!F.over && (F.left -= dt) <= 0) miss(); drawPads(dt); }
+    else { if (!F.over) { if (F.phase === 'break') breakTick(dt); else update(dt); } drawArena(dt); }
+  }
+  else {
+    const id = screen === 'splash' ? 'intro' : 'hero', c = $(id).getContext('2d');
+    c.clearRect(0, 0, 360, 360);
+    oval(c, 180, 318, 130, 26, '#ffd23f33', 0, false);
+    if (screen === 'splash') { roo(c, SKINS.gold, 92, 315, 1, 'idle', .9); roo(c, SKINS.great, 268, 315, -1, 'idle', .9); }
+    else roo(c, SKINS[preview || save.skin] || SKINS.classic, 188, 315, 1, 'idle', 1.55);
+  }
+  requestAnimationFrame(loop);
+}
+applyBg(); loadPaid(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
